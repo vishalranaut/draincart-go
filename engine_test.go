@@ -40,3 +40,17 @@ func TestAllMasks(t *testing.T) {
 		}
 	}
 }
+
+func TestTiePreservesInputs(t *testing.T) {
+	loss := map[string]int{"api": 1}
+	nodes := []Node{{"z", loss}, {"a", loss}}
+	budget := map[string]int{"api": 1}
+	w, err := Plan(nodes, budget, 1)
+	if err != nil || len(w.Drain) != 1 || w.Drain[0] != "a" || w.Remaining["api"] != 0 {
+		t.Fatal(w, err)
+	}
+	w.Remaining["api"] = 99
+	if nodes[0].Name != "z" || budget["api"] != 1 || loss["api"] != 1 {
+		t.Fatal("plan changed caller-owned data")
+	}
+}
